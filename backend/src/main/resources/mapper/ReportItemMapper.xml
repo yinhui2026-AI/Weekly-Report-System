@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.weeklyreport.mapper.ReportItemMapper">
+
+    <select id="selectActiveProjectsForEmployee" resultType="com.weeklyreport.entity.ReportItem">
+        SELECT r1.opportunity_code, r1.progress_detail, r1.next_plan
+        FROM report_item r1
+        JOIN weekly_report w1 ON r1.report_id = w1.report_id
+        WHERE w1.employee_id = #{employeeId}
+          AND YEAR(w1.create_time) = #{year}
+          AND r1.opportunity_code != 'NONE'
+          AND r1.item_id = (
+              -- 取该商机该员工名下最新的一条记录
+              SELECT MAX(r2.item_id)
+              FROM report_item r2
+              JOIN weekly_report w2 ON r2.report_id = w2.report_id
+              WHERE w2.employee_id = #{employeeId}
+                AND r2.opportunity_code = r1.opportunity_code
+          )
+        ORDER BY r1.item_id DESC
+    </select>
+</mapper>
